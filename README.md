@@ -8,7 +8,7 @@ A SillyTavern extension that gives your characters a **living status bar** — h
 
 The status is updated from the story and shown directly under character messages. Different systems can work independently or together, so you can use RPG stats, relationship tracking, or both.
 
-**Version 2.0.0**
+**Version 2.0.3**
 
 ## ✨ Features
 
@@ -42,6 +42,39 @@ A relationship system that makes characters **remember how they feel about you a
 - 💔 **Consequences that persist** — serious failures can cause lasting offence and make future interactions harder until the relationship is properly repaired.
 - 🗒️ **Negative memories** — the worst thing you've done can remain attached to the relationship and influence future interactions.
 - 🧱 **Relationship ceilings** — some characters simply won't reach certain stages depending on their personality.
+
+### 🧬 Character — Needs, Cycle, Pockets & Family
+
+A subtle physical-state and life layer that runs smoothly in the background on the story's own clock — no extra AI calls needed for day-to-day upkeep:
+
+<p align="center">
+<img width="637" height="652" alt="Character tab showing needs, cycle, pockets and child card" src="screenshots/panel-tab-character.png" />
+</p>
+
+- 🍞 **Everyday needs & creature presets** — tracks satiety, strength, and hygiene as story time moves forward, with built-in presets for non-human characters (such as vampires, mages, fae, demons, androids, or ghosts) and custom user-saved presets.
+- 🌸 **Natural cycle & optional pregnancy** — gently tracks a character's monthly cycle and fertile window, with optional pregnancy that can stay hidden until the character would naturally realize it.
+- 📰 **Family Chronicle & children** — at term, a newspaper clipping opens so you can choose to play the birth in the next reply, postpone it, or skip it off-screen. Children inherit traits from their parents, grow through age stages, can receive a short AI-written newborn description, and can be turned into their own SillyTavern character card in one click.
+
+<p align="center">
+<img width="695" height="513" alt="Family Chronicle birth choice window" src="screenshots/birth-chronicle.png" />
+</p>
+
+- 🤒 **Ailments & encounter after-effects** — picks up short-term illnesses, injuries, healing, rough nights, and subtle intimacy afterglow or soreness directly from the story.
+- 🎒 **Character pockets** — small personal slots for things a character picks up, uses, or exchanges with your backpack.
+
+### 📑 Unified 3-Tab Message Block
+
+<p align="center">
+<img width="637" height="349" alt="Unified inline block with Status, Relationship and Character tabs" src="screenshots/panel-tabs-status.png" />
+</p>
+
+- **Status**, **Relationship**, and **Character** live side by side inside a single collapsible panel under each character reply, managed from one unified 3-tab settings drawer.
+- **Swipe-aware history** — swiping or regenerating a reply cleanly rolls snapshots back and forward so stats and pockets stay aligned with the chosen variant.
+
+### 🔗 Suite Integration & Local Models
+
+- 🔌 **Shared API connections & local backends** — can borrow API settings configured in any installed Tavern RPG Suite module and supports OpenAI-compatible local servers (KoboldCpp, LM Studio, Ollama, Oobabooga) alongside remote APIs.
+- 🧩 **Works across the suite** — syncs story time with **RPG Scene Card**, mirrors live player bars from **RPG Vitals**, trades pocket items with **Tavern RPG Engine**, and exposes read/hook bridges for companion modules like **RPG Diary** and **RPG Map**.
 
 ### 🧠 Built for LLMs
 
@@ -92,7 +125,7 @@ Fully supported. Each speaking character gets their own status, and the relation
 
 ## 🌍 Languages
 
-Bilingual UI: **English / Русский**. AI-generated summaries follow the selected interface language.
+Bilingual UI: **English / Русский**. AI-generated summaries follow the selected interface language. All UI text strings live in [`locales/en.js`](locales/en.js) and [`locales/ru.js`](locales/ru.js) (registered via `LANGUAGES` in [`locales/i18n.js`](locales/i18n.js)) for easy community translations.
 
 ---
 ## ✨ Screenshots
