@@ -1,6 +1,7 @@
 import { getContext } from '../../../../extensions.js';
 import { langOptionsHtml } from '../locales/i18n.js';
 import { engines } from '../shared/engines.js';
+import { enhanceNumberInputs } from '../shared/picks.js';
 import {
     MY_PRESETS_MAX, SET_OPT, NEW_SET_OPT, LINK_KEYS, settings, sbState,
     escapeHtml, t, colorOptions, statPresets, cleanStats, myPresets, myPresetById,
@@ -46,6 +47,28 @@ export function importProfile() {
         const file = e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
+        reader.onerror = () => { console.error('[RPG Status Bar] import read failed', reader.error); toastr.error(t('toast_import_err')); };
+        const sanitizeImportedStats = (arr) => {
+            const colors = colorOptions();
+            return (Array.isArray(arr) ? arr : []).filter(x => x && typeof x === 'object').slice(0, 20).map(x => {
+                const val = Number(x.value);
+                const o = {
+                    name: String(x.name || '').slice(0, 40),
+                    desc: String(x.desc || '').slice(0, 300),
+                    color: Object.prototype.hasOwnProperty.call(colors, x.color) ? x.color : 'blue',
+                    value: Number.isFinite(val) ? Math.max(0, Math.min(100, Math.round(val))) : 100,
+                    dynamicColor: !!x.dynamicColor,
+                };
+                if (x.link && LINK_KEYS.includes(String(x.link))) o.link = String(x.link);
+                return o;
+            });
+        };
+        const sanitizeImportedProfile = (prof) => ({
+            msgCount: Math.max(0, parseInt(prof.msgCount, 10) || 0),
+            stats: sanitizeImportedStats(prof.stats),
+            summary: String(prof.summary || '').slice(0, 400),
+        });
+        const FORBIDDEN = new Set(['__proto__', 'constructor', 'prototype']);
         reader.onload = (event) => {
             try {
                 const data = JSON.parse(event.target.result);
@@ -53,7 +76,10 @@ export function importProfile() {
                 // single-character file (our export) → apply onto the selected character
                 if (data && data.profile && Array.isArray(data.profile.stats)) {
                     const target = sbState.currentlyEditingChar || data.character || "Character";
-                    settings.profiles[target] = JSON.parse(JSON.stringify(data.profile));
+                    const pKey = profileKey(target);
+                    if (!FORBIDDEN.has(target) && !FORBIDDEN.has(pKey)) {
+                        settings.profiles[pKey] = sanitizeImportedProfile(data.profile);
+                    }
                     saveSettings();
                     renderDynamicStats();
                     updateContextInjection();
@@ -66,11 +92,11 @@ export function importProfile() {
                 }
 
                 // a map of {name: profile} → merge all (backward/forward compatible)
-                if (data && typeof data === 'object') {
+                if (data && typeof data === 'object' && !Array.isArray(data)) {
                     let n = 0;
                     for (const [name, prof] of Object.entries(data)) {
-                        if (name === '__proto__' || name === 'constructor' || name === 'prototype') continue;
-                        if (prof && Array.isArray(prof.stats)) { settings.profiles[name] = JSON.parse(JSON.stringify(prof)); n++; }
+                        if (FORBIDDEN.has(name)) continue;
+                        if (prof && Array.isArray(prof.stats)) { settings.profiles[name] = sanitizeImportedProfile(prof); n++; }
                     }
                     if (n > 0) {
                         saveSettings();
@@ -336,6 +362,7 @@ export function mountSettings() {
         saveSettings();
         updateContextInjection();
         if (this.checked) restoreStatusesOnLoad();
+        if (typeof window.RPGSB_SYNC_ALL === 'function') window.RPGSB_SYNC_ALL();
     });
 
     $('#rpg-language').val(settings.language).on('change', function () {
@@ -343,6 +370,7 @@ export function mountSettings() {
         saveSettings();
         mountSettings();           // re-skin settings in the new language
         restoreStatusesOnLoad();   // re-render inline labels in the new language
+        if (typeof window.RPGSB_HOST_LANG_SYNC === 'function') window.RPGSB_HOST_LANG_SYNC();
     });
 
     $('#rpg-base-url').val(settings.baseUrl).on('input', function () { settings.baseUrl = $(this).val(); saveSettings(); });
@@ -373,6 +401,7 @@ export function mountSettings() {
     });
     $('#rpg-temp-val').text(settings.temperature);
 
+    enhanceNumberInputs($pane[0]);
     renderDynamicStats();
 }
 
@@ -395,7 +424,10 @@ export function reconcileStatuses() {
         const data = msg && msg.extra && msg.extra.rpg_status;
         if (!data || typeof data !== 'object') return;
         Object.keys(data).forEach(charName => {
-            if (!findStatusContainer(el, charName)) renderInlineStatus(id, charName, data[charName]);
+            const c = findStatusContainer(el, charName);
+            const p = c && c.querySelector('.rpg-pane-status');
+            const hasStatus = !!(p && (p.getAttribute('data-has') === '1' || p.innerHTML.trim().length > 0));
+            if (!hasStatus) renderInlineStatus(id, charName, data[charName]);
         });
     });
     // the newest reply with no reading at all: it offers to be read (once — its pane is then no longer empty)

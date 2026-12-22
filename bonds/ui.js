@@ -1,6 +1,7 @@
 import { getContext } from '../../../../extensions.js';
 import { I18N, langOptionsHtml } from '../locales/i18n.js';
 import { engines } from '../shared/engines.js';
+import { enhanceNumberInputs } from '../shared/picks.js';
 import {
     defaultSettings, ARCHETYPES, ARCH_ORDER, DISPS, ACTS, STAGE_ORDER, GATES,
     CONFLICT_STYLE, MILESTONES, ROSTER_MAX, BTN_BOX,
@@ -608,11 +609,15 @@ export function setupUI() {
     bindCheck('#tbe-debug', 'debug');
     // Silence is the worst failure mode here: with no key the module loads, shows a
     // button, injects a profile, and never rolls anything. Say so, in the panel.
-    const SRC_LABEL = { tavern_rpg_engine: 'Tavern RPG Engine', rpg_phone: 'Телефон', rpg_diary: 'Дневник', rpg_map: 'Карта', rpg_dungeons: 'Кроличья нора' };
+    const SRC_LABELS = {
+        en: { tavern_rpg_engine: 'Tavern RPG Engine', rpg_status_bar: 'Status Bar', rpg_phone: 'Phone', rpg_diary: 'Diary', rpg_map_engine: 'Map', rpg_map: 'Map', rpg_dungeons: 'Rabbit Hole', rpg_codex: 'Codex', tavern_doors: 'Tavern Doors' },
+        ru: { tavern_rpg_engine: 'Tavern RPG Engine', rpg_status_bar: 'Панель статуса', rpg_phone: 'Телефон', rpg_diary: 'Дневник', rpg_map_engine: 'Карта', rpg_map: 'Карта', rpg_dungeons: 'Кроличья нора', rpg_codex: 'Книга', tavern_doors: 'Двери' },
+    };
     const refreshKeyWarning = () => {
         const from = borrowedFrom();
+        const tbl = SRC_LABELS[lang()] || SRC_LABELS.en;
         $('#tbe-nokey-warn').toggle(!hasKey());
-        $('#tbe-borrow').toggle(!!from).find('span').text(t('note_borrow', { src: SRC_LABEL[from] || from }));
+        $('#tbe-borrow').toggle(!!from).find('span').text(t('note_borrow', { src: tbl[from] || from }));
     };
     bindText('#tbe-base', 'baseUrl');
     $('#tbe-key').val(settings.apiKey).on('change', function () {
@@ -643,6 +648,7 @@ export function setupUI() {
         setupUI();
         renderMainUI(); updateInjections();
     });
+    enhanceNumberInputs($pane[0]);
 }
 
 /* ---- what the Bonds closure hands to the host ---- */

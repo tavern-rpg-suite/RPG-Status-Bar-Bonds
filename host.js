@@ -4,6 +4,7 @@ import { resolveLang, translate } from './locales/i18n.js';
 import { SB } from './sb/index.js';
 import { TBE } from './bonds/index.js';
 import { BODY } from './body/index.js';
+import { installSbbPicks, pickClose } from './shared/picks.js';
 
 /* ============================================================
    HOST LAYER
@@ -261,6 +262,7 @@ function ensureShell(messageId, charName) {
     const header = container.querySelector('.rpg-inline-header');
     const wrapper = container.querySelector('.rpg-accordion-wrapper');
     header.addEventListener('click', () => {
+        pickClose(false);
         header.classList.toggle('expanded');
         wrapper.classList.toggle('expanded');
         // the status bars of a folded block are written in now, when it opens
@@ -272,8 +274,14 @@ function ensureShell(messageId, charName) {
     container.querySelectorAll('.rpg-tab').forEach(tab => {
         tab.addEventListener('click', (e) => {
             e.stopPropagation();
+            pickClose(false);
             activeInlineTab = tab.getAttribute('data-tab');
-            document.querySelectorAll('.rpg-inline-container').forEach(c => { syncTabs(c); paintIfNeeded(c); try { BODY.paintIfNeeded(c); } catch (e) { /* drawn next time */ } });
+            document.querySelectorAll('.rpg-inline-container').forEach(c => {
+                syncTabs(c);
+                if (c.querySelector('.rpg-accordion-wrapper.expanded') && typeof c.__sbPaint === 'function') c.__sbPaint();
+                paintIfNeeded(c);
+                try { BODY.paintIfNeeded(c); } catch (e) { /* drawn next time */ }
+            });
         });
     });
 
@@ -437,6 +445,21 @@ window.RPGSB_SHELL = ensureShell;
 window.RPGSB_SYNC = syncTabs;
 // the Character tab switched on or off: the tab rows follow, and blocks appear where there were none
 window.RPGSB_SYNC_ALL = function () { document.querySelectorAll('.rpg-inline-container').forEach(c => { syncTabs(c); try { BODY.paintIfNeeded(c); } catch (e) { /* later */ } }); scheduleMount(); };
+window.RPGSB_HOST_LANG_SYNC = function () {
+    const TAB_META = {
+        status: { icon: 'fa-heart-pulse', key: 'tab_status' },
+        bonds: { icon: 'fa-ribbon', key: 'tab_bonds' },
+        body: { icon: 'fa-person', key: 'tab_body' },
+    };
+    document.querySelectorAll('.rpg-settings-tab[data-tab], .rpg-inline-container .rpg-tab[data-tab]').forEach(el => {
+        const meta = TAB_META[el.getAttribute('data-tab')];
+        if (meta) el.innerHTML = `<i class="fa-solid ${meta.icon}"></i> ${hostEscape(hostT(meta.key))}`;
+    });
+    document.querySelectorAll('.rpg-inline-header').forEach(el => el.setAttribute('title', hostT('toggle')));
+    try {
+        if (!BODY.settings().language) { BODY.mountSettings(); BODY.refresh(); }
+    } catch (e) { /* Character tab unavailable */ }
+};
 
 /* ------------------------------------------------------------
    MOUNTING
@@ -492,11 +515,13 @@ function mountDrawer() {
     $('#extensions_settings').append(settingsDrawerHtml());
 
     $('.rpg-status-settings .rpg-drawer-toggle').on('click', function () {
+        pickClose(false);
         $('#rpg-drawer-content').slideToggle();
         $(this).find('.inline-drawer-icon').toggleClass('down up');
     });
 
     $('.rpg-settings-tab').on('click', function () {
+        pickClose(false);
         const k = $(this).data('tab');
         $('.rpg-settings-tab').removeClass('active');
         $(this).addClass('active');
@@ -533,6 +558,7 @@ export function initHost() {
     try { BODY.init(); } catch (e) { console.error('[Character] settings load failed:', e); }
 
     // one drawer, three tabs — fills every pane
+    try { installSbbPicks(); } catch (e) { console.error('[RPG Suite] picks install failed:', e); }
     try { mountDrawer(); } catch (e) { console.error('[RPG Suite] settings panel failed:', e); }
 
     try {
@@ -548,6 +574,7 @@ export function initHost() {
     scheduleMount();
 
     eventSource.on(event_types.CHAT_CHANGED, (chatIdArg) => {
+        pickClose(false);
         // Bonds: release the old chat's pages immediately — an in-flight save must never
         // land in the chat we just opened.
         try {
@@ -628,7 +655,7 @@ export function initHost() {
         if (msg && !msg.is_user && !msg.is_system) {
             setTimeout(async () => {
                 try { await SB.processCharacterStatus(messageId, msg.name, false); } catch (e) { console.error('[RPG Status Bar] status failed:', e); }
-                if (key) turnKeep(messageId, key);
+                if (key && (!sbOn() || (msg.extra && msg.extra.rpg_status && msg.extra.rpg_status[msg.name]))) turnKeep(messageId, key);
                 ensureShell(messageId, msg.name);
                 window.RPGSB_BONDS_REFRESH();
             }, 50);

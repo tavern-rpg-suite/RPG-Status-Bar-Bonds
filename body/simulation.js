@@ -157,8 +157,18 @@ export function endPregnancy(c) {
 
 export function partOf(timeText) {
     const x = String(timeText || '').toLowerCase();
-    const hm = x.match(/(\d{1,2})[:.](\d{2})/);
-    if (hm) { const h = +hm[1] % 24; return h >= 5 && h < 12 ? 'morning' : h >= 12 && h < 17 ? 'day' : h >= 17 && h < 22 ? 'evening' : 'night'; }
+    const re = /(\d{1,2})[:.](\d{2})(?:\s*([ap])\.?\s*m\.?)?/gi;
+    let m, lastHour = null;
+    while ((m = re.exec(x)) !== null) {
+        let h = parseInt(m[1], 10);
+        const min = parseInt(m[2], 10);
+        if (h > 24 || min > 59) continue;
+        const ap = m[3] && m[3].toLowerCase();
+        if (ap === 'p' && h < 12) h += 12;
+        if (ap === 'a' && h === 12) h = 0;
+        lastHour = h % 24;
+    }
+    if (lastHour !== null) return lastHour >= 5 && lastHour < 12 ? 'morning' : lastHour >= 12 && lastHour < 17 ? 'day' : lastHour >= 17 && lastHour < 22 ? 'evening' : 'night';
     if (/утр|morning|dawn|рассвет|sunrise/.test(x)) return 'morning';
     if (/вечер|evening|dusk|закат|sunset/.test(x)) return 'evening';
     if (/ноч|night|midnight|полноч/.test(x)) return 'night';
@@ -409,7 +419,7 @@ export function journalUndo(list) {
         for (let i = list.length - 1; i >= 0; i--) {
             const j = list[i]; if (!j) continue;
             if (j.op === 'took' && j.item) v.add(j.item);
-            else if (j.op === 'gave') { const hit = (v.list() || []).find(x => x.id === j.id) || (v.list() || []).find(x => j.item && same(x.name, j.item.name)); if (hit) v.remove(hit.id); }
+            else if (j.op === 'gave') { const hit = (v.list() || []).find(x => String(x.id) === String(j.id)) || (v.list() || []).find(x => j.item && same(x.name, j.item.name)); if (hit) v.remove(hit.id); }
         }
     } finally { rt.journal = was; }
 }

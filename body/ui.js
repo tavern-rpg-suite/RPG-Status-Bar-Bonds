@@ -1,5 +1,6 @@
 import { getContext } from '../../../../extensions.js';
 import { hasLocale, langOptionsHtml } from '../locales/i18n.js';
+import { enhanceNumberInputs } from '../shared/picks.js';
 import {
     NEED_PRESETS, defaultSettings, settings, rt,
     presetChosen, busyKids, pick, moreOpen,
@@ -178,16 +179,19 @@ export function bindPane(pane, name, container) {
         if (k.startsWith('own:')) c.own[k.slice(4)] = pct; else if (k === 'sat' || k === 'eng' || k === 'hyg') c[k] = pct;
         repaint();
     }));
-    pane.querySelectorAll('.rbd-fx .rbd-x').forEach(el => el.addEventListener('click', e => {
-        e.stopPropagation();
+    const bindRm = (sel, attr, fn) => pane.querySelectorAll(sel).forEach(el => {
+        const go = e => { e.stopPropagation(); fn(el); };
+        el.addEventListener('click', go);
+        el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } });
+    });
+    bindRm('.rbd-fx .rbd-x', 'data-fx', el => {
         const c = charOf(name); const id = el.closest('.rbd-fx').getAttribute('data-fx');
         c.fx = (c.fx || []).filter(f => f.id !== id); repaint();
-    }));
-    pane.querySelectorAll('.rbd-ail .rbd-x').forEach(el => el.addEventListener('click', e => {
-        e.stopPropagation();
+    });
+    bindRm('.rbd-ail .rbd-x', 'data-id', el => {
         const c = charOf(name); const id = el.closest('.rbd-ail').getAttribute('data-id');
         c.ailments = c.ailments.filter(a => a.id !== id); repaint();
-    }));
+    });
     const pop = pane.querySelector('.rbd-pop');
     const showPop = (html, anchor) => { if (!pop) return; pop.innerHTML = html; pop.hidden = false; pop.style.setProperty('--x', `${anchor.offsetLeft}px`); };
     pane.querySelectorAll('.rbd-slot').forEach(el => el.addEventListener('click', e => {
@@ -220,7 +224,7 @@ export function bindPane(pane, name, container) {
         e.stopPropagation();
         const tr = traitsOf(name), f = el.dataset.f;
         if (f === 'cycle' || f === 'fertile' || f === 'pill') tr[f] = el.checked;
-        else if (f === 'sex') { tr.sex = el.value; tr.cycle = el.value === 'f' ? tr.cycle !== false : false; }
+        else if (f === 'sex') { const prevSex = tr.sex; tr.sex = el.value; tr.cycle = el.value === 'f' ? (prevSex !== 'f' ? true : tr.cycle !== false) : false; }
         else if (f === 'len') tr.len = clamp(parseInt(el.value, 10) || 28, 21, 40);
         else if (f === 'period') tr.period = clamp(parseInt(el.value, 10) || 5, 2, 9);
         else if (f === 'pain') tr.pain = clamp(parseInt(el.value, 10) || 0, 0, 3);
@@ -362,6 +366,7 @@ export function paint(container, force) {
     }
     pane.removeAttribute('data-stale');
     pane.innerHTML = paneHtml(name, blockChar);
+    enhanceNumberInputs(pane);
     bindPane(pane, name, container);
 }
 export function paintIfNeeded(container) {
@@ -431,6 +436,7 @@ export function mountSettings() {
         .forEach(([id, k]) => $('#rbd-a-' + id).val(amt(k)).on('change', function () { const v = parseInt(this.value, 10); settings[k] = Number.isFinite(v) ? clamp(v, 0, 100) : defaultSettings[k]; this.value = settings[k]; after(); }));
     bindN('rbd-speed', 'needsSpeed', 25, 300); bindN('rbd-partevery', 'partEvery', 2, 60); bindN('rbd-ailchance', 'ailmentChance', 0, 50);
     bindN('rbd-slotcount', 'slotCount', 1, 8); bindN('rbd-depth', 'injectDepth', 0, 20);
+    enhanceNumberInputs($pane[0]);
 }
 
 

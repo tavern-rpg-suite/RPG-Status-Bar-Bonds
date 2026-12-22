@@ -250,7 +250,7 @@ export async function processCharacterStatus(messageId, charName, forceUpdate = 
         const result = await calculateNewStats(historyText, charName, () => { if (!run.applied && getContext().chatId === myChat) renderSlow(messageId, charName); });
         if (getContext().chatId !== myChat) return;   // chat changed while the AI was thinking
         if (run.applied) return;                      // another reading of this reply came first and was put in
-        if (getContext().chat[messageId] !== msg || msg.swipe_id !== mySwipe) { leave(); if (!statusRuns.has(busyKey)) settleDropped(messageId, charName); return; }   // swiped meanwhile
+        if (getContext().chat[messageId] !== msg || (msg.swipe_id ?? 0) !== (mySwipe ?? 0)) { leave(); if (!statusRuns.has(busyKey)) settleDropped(messageId, charName); return; }   // swiped meanwhile
         // The same reply, but its text changed meanwhile — edited, or rewritten by another extension (Dual-Model
         // Thoughts' auto rewrite lands right while this reads): the reading is of a text no longer there. It used
         // to be dropped without a word, and the reply was never read at all; now the new text is read.

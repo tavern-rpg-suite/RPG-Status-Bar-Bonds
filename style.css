@@ -1286,3 +1286,250 @@
 .rpg-pane-body .rbd-nd-pdel:disabled { opacity: .35; cursor: default; }
 .rpg-pane-body .rbd-nds optgroup { color: #9aa3bd; font-style: normal; }
 .rpg-pane-body .rbd-nds option { color: #ccd6f6; background: #1c1f2b; }
+
+/* ============================================================
+   Rounded themed dropdowns (.rpgsb-pick) & custom number steppers
+   ============================================================ */
+.rpg-status-settings select:not([multiple]):not([size]),
+.rpg-inline-container select:not([multiple]):not([size]) {
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+    border-radius: 7px;
+    padding-right: 26px !important;
+    background-image: linear-gradient(45deg, transparent 50%, rgba(214, 220, 240, .78) 50%),
+                      linear-gradient(135deg, rgba(214, 220, 240, .78) 50%, transparent 50%) !important;
+    background-position: calc(100% - 13px) 52%, calc(100% - 9px) 52% !important;
+    background-size: 4px 4px, 4px 4px !important;
+    background-repeat: no-repeat !important;
+    transition: border-color .14s ease, box-shadow .14s ease;
+}
+.tbe-modal select:not([multiple]):not([size]),
+.rbd-birth-ov select:not([multiple]):not([size]) {
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+    padding-right: 24px !important;
+    background-image: linear-gradient(45deg, transparent 50%, rgba(74, 54, 32, .78) 50%),
+                      linear-gradient(135deg, rgba(74, 54, 32, .78) 50%, transparent 50%) !important;
+    background-position: calc(100% - 12px) 52%, calc(100% - 8px) 52% !important;
+    background-size: 4px 4px, 4px 4px !important;
+    background-repeat: no-repeat !important;
+    transition: border-color .14s ease, box-shadow .14s ease;
+}
+.rpg-status-settings select:not([multiple]):not([size])[data-rpgsb-open="1"],
+.rpg-status-settings select:not([multiple]):not([size]):focus-visible,
+.rpg-inline-container select:not([multiple]):not([size])[data-rpgsb-open="1"],
+.rpg-inline-container select:not([multiple]):not([size]):focus-visible {
+    outline: none;
+    border-color: rgba(139, 92, 246, .72) !important;
+    box-shadow: 0 0 0 1px rgba(139, 92, 246, .3), 0 4px 12px rgba(0, 0, 0, .35);
+}
+.tbe-modal select:not([multiple]):not([size])[data-rpgsb-open="1"],
+.tbe-modal select:not([multiple]):not([size]):focus-visible {
+    outline: none;
+    border-color: var(--tbe-brass) !important;
+    box-shadow: 0 0 0 1px rgba(169, 118, 47, .35);
+}
+.rbd-birth-ov .rbd-np-f select[data-rpgsb-open="1"] {
+    border-bottom-color: #8a2c23;
+    box-shadow: 0 1px 0 #8a2c23;
+}
+.rpg-status-settings select:not([multiple]):not([size]) option,
+.rpg-inline-container select:not([multiple]):not([size]) option {
+    background: #181526;
+    color: #eae8f4;
+}
+
+.rpgsb-pick {
+    position: fixed;
+    z-index: 100080;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+    background: rgba(21, 18, 32, .97);
+    backdrop-filter: blur(10px);
+    color: #eae8f4;
+    border: 1px solid rgba(139, 92, 246, .38);
+    border-radius: 10px;
+    padding: 4px 0;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .58), 0 1px 0 rgba(255, 255, 255, .06) inset;
+    font: 13px/1.35 var(--mainFontFamily, "Segoe UI", system-ui, sans-serif);
+    transform-origin: top center;
+    animation: rpgsb-pick-in .15s cubic-bezier(.2, 1, .3, 1);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(139, 92, 246, .48) transparent;
+}
+.rpgsb-pick.up { transform-origin: bottom center; }
+.rpgsb-pick.closing { animation: rpgsb-pick-out .13s ease forwards; pointer-events: none; }
+.rpgsb-pick::-webkit-scrollbar { width: 6px; }
+.rpgsb-pick::-webkit-scrollbar-track { background: transparent; }
+.rpgsb-pick::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, .45); border-radius: 6px; }
+
+.rpgsb-pick-group {
+    position: sticky;
+    top: -4px;
+    z-index: 1;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #c4b0ff;
+    background: rgba(16, 13, 26, .97);
+    padding: 5px 12px 4px;
+    margin-top: 2px;
+    border-top: 1px solid rgba(255, 255, 255, .08);
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+.rpgsb-pick-group:first-child { margin-top: 0; border-top: 0; }
+
+.rpgsb-pick-opt {
+    margin: 1px 5px;
+    padding: 6px 10px 6px 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    position: relative;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background .1s ease, color .1s ease;
+}
+.rpgsb-pick-opt.in { padding-left: 28px; }
+.rpgsb-pick-opt.hot { background: rgba(139, 92, 246, .2); color: #ffffff; }
+.rpgsb-pick-opt.sel { font-weight: 600; color: #e5d8ff; background: rgba(139, 92, 246, .14); }
+.rpgsb-pick-opt.sel.hot { background: rgba(139, 92, 246, .28); color: #ffffff; }
+.rpgsb-pick-opt.sel::before {
+    content: "✓";
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    color: #c4a5ff;
+}
+.rpgsb-pick-opt.off { opacity: .42; cursor: default; }
+
+/* Parchment / paper variant for .tbe-modal and .rbd-birth-ov */
+.rpgsb-pick.paper {
+    background: rgba(243, 234, 213, .98);
+    color: #2a2118;
+    border: 1px solid rgba(122, 85, 32, .45);
+    box-shadow: 0 12px 28px rgba(32, 22, 12, .38);
+    scrollbar-color: rgba(122, 85, 32, .45) transparent;
+}
+.rpgsb-pick.paper::-webkit-scrollbar-thumb { background: rgba(122, 85, 32, .42); }
+.rpgsb-pick.paper .rpgsb-pick-group {
+    color: #7a5520;
+    background: rgba(235, 224, 198, .98);
+    border-top-color: rgba(122, 85, 32, .18);
+    border-bottom-color: rgba(122, 85, 32, .18);
+}
+.rpgsb-pick.paper .rpgsb-pick-opt.hot { background: rgba(169, 118, 47, .18); color: #1f1710; }
+.rpgsb-pick.paper .rpgsb-pick-opt.sel { color: #6e1f21; background: rgba(110, 31, 33, .11); }
+.rpgsb-pick.paper .rpgsb-pick-opt.sel.hot { background: rgba(110, 31, 33, .18); color: #4e1416; }
+.rpgsb-pick.paper .rpgsb-pick-opt.sel::before { color: #8a2c23; }
+
+@keyframes rpgsb-pick-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes rpgsb-pick-out { to { opacity: 0; transform: translateY(-3px) scale(.98); } }
+
+/* Custom sleek dark number steppers replacing white native spin buttons */
+.rpg-status-settings input[type="number"]::-webkit-outer-spin-button,
+.rpg-status-settings input[type="number"]::-webkit-inner-spin-button,
+.rpg-inline-container input[type="number"]::-webkit-outer-spin-button,
+.rpg-inline-container input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+.rpg-status-settings input[type="number"],
+.rpg-inline-container input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+.rpg-status-settings .rpgsb-numwrap,
+.rpg-inline-container .rpgsb-numwrap {
+    position: relative;
+    display: inline-flex;
+    align-items: stretch;
+    box-sizing: border-box;
+}
+.rpg-status-settings .rpg-srow > .rpgsb-numwrap {
+    flex: 0 0 78px;
+    width: 78px;
+    margin: 0;
+}
+.rpg-pane-body .rbd-more .rpgsb-numwrap {
+    flex: 0 0 auto;
+    width: 74px;
+    display: inline-flex;
+}
+.rpg-status-settings .rpgsb-numwrap input[type="number"],
+.rpg-inline-container .rpgsb-numwrap input[type="number"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding-right: 24px !important;
+    padding-left: 6px;
+    margin: 0;
+    text-align: center;
+    border-radius: 7px;
+}
+.rpg-status-settings .rpgsb-spinners,
+.rpg-inline-container .rpgsb-spinners {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    bottom: 3px;
+    width: 20px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 5px;
+    overflow: hidden;
+    border-left: 1px solid rgba(139, 92, 246, .24);
+    background: rgba(139, 92, 246, .08);
+}
+.rpg-status-settings .rpgsb-spin-btn,
+.rpg-inline-container .rpgsb-spin-btn {
+    flex: 1 1 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    color: rgba(214, 220, 240, .78);
+    cursor: pointer;
+    transition: background .12s ease, color .12s ease;
+}
+.rpg-status-settings .rpgsb-spin-btn + .rpgsb-spin-btn,
+.rpg-inline-container .rpgsb-spin-btn + .rpgsb-spin-btn {
+    border-top: 1px solid rgba(139, 92, 246, .18);
+}
+.rpg-status-settings .rpgsb-spin-btn:hover,
+.rpg-inline-container .rpgsb-spin-btn:hover {
+    background: rgba(139, 92, 246, .28);
+    color: #ffffff;
+}
+.rpg-status-settings .rpgsb-spin-btn:active,
+.rpg-inline-container .rpgsb-spin-btn:active {
+    background: rgba(139, 92, 246, .4);
+}
+.rpg-status-settings .rpgsb-numwrap input[type="number"]:disabled ~ .rpgsb-spinners,
+.rpg-inline-container .rpgsb-numwrap input[type="number"]:disabled ~ .rpgsb-spinners {
+    opacity: .35;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rpgsb-pick,
+    .rpgsb-pick.closing,
+    .rpg-status-settings select:not([multiple]):not([size]),
+    .rpg-inline-container select:not([multiple]):not([size]),
+    .tbe-modal select:not([multiple]):not([size]),
+    .rbd-birth-ov select:not([multiple]):not([size]),
+    .rpgsb-pick-opt,
+    .rpg-status-settings .rpgsb-spin-btn,
+    .rpg-inline-container .rpgsb-spin-btn {
+        animation: none;
+        transition: none;
+    }
+}
